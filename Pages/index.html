@@ -1,0 +1,498 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Steam Games</title>
+
+    <script src="https://code.jquery.com/jquery-4.0.0.min.js"></script>
+    <script src="../Scripts/ajaxCalls.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #1f3b2d;
+        }
+
+        .top-bar {
+            width: 100%;
+            padding: 15px 25px;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .hello-user {
+            color: #f8f3e8;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .right-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        #logoutBtn, #editProfileBtn {
+            background-color: #f3e9d2;
+            color: #1f3b2d;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 22px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .main-container {
+            width: 94%;
+            margin: auto;
+            padding: 20px 0 40px 0;
+            text-align: center;
+        }
+
+        .page-title {
+            color: #f3e9d2;
+            font-size: 34px;
+            font-weight: bold;
+            margin-bottom: 24px;
+            letter-spacing: 1px;
+        }
+
+        .search-area {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        #searchTB {
+            width: 300px;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            background-color: #f8f3e8;
+            color: #1f3b2d;
+        }
+
+        #searchBtn {
+            background-color: #d8ccb2;
+            color: #1f3b2d;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 22px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .top-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 30px;
+        }
+
+        .top-btn {
+            background-color: #f3e9d2;
+            color: #1f3b2d;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.18);
+        }
+
+        #gamesContainer {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 24px;
+        }
+
+        .game-card {
+            width: 290px;
+            background-color: #f8f3e8;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 7px 20px rgba(0,0,0,0.22);
+            color: #2b2b2b;
+            text-align: left;
+        }
+
+        .game-image {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .game-content {
+            padding: 14px;
+            background: linear-gradient(to bottom, #f8f3e8 0%, #d9e7dc 100%);
+        }
+
+        .game-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1f3b2d;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .tag, .platform {
+            display: inline-block;
+            background-color: #d8ccb2;
+            color: #1f3b2d;
+            font-size: 11px;
+            padding: 5px 9px;
+            border-radius: 999px;
+            margin: 2px;
+            font-weight: 600;
+        }
+
+        .card-btn, .steam-link {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            border: none;
+            border-radius: 10px;
+            padding: 11px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            margin-top: 8px;
+        }
+
+        .add-btn {
+            background-color: #2f5a43;
+            color: #f8f3e8;
+        }
+
+        .steam-link {
+            background-color: #d8ccb2;
+            color: #1f3b2d;
+            text-decoration: none;
+        }
+
+        .popup-bg {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0,0,0,0.55);
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+
+        .popup-box {
+            background-color: #f8f3e8;
+            color: #1f3b2d;
+            padding: 25px;
+            border-radius: 18px;
+            width: 330px;
+            text-align: center;
+        }
+
+            .popup-box input {
+                width: 90%;
+                padding: 10px;
+                margin: 8px 0;
+                border-radius: 8px;
+                border: 1px solid #8fae96;
+            }
+
+        .popup-btn {
+            background-color: #2f5a43;
+            color: #f8f3e8;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        .cancel-btn {
+            background-color: #d8ccb2;
+            color: #1f3b2d;
+        }
+    </style>
+
+    <script>
+        let gamesForServer = [];
+
+        $(document).ready(function () {
+            showUserName();
+
+            $("#logoutBtn").click(logoutFunc);
+            $("#editProfileBtn").click(openEditProfilePopup);
+            $("#closeProfileBtn").click(closeEditProfilePopup);
+            $("#saveProfileBtn").click(updateProfileFunc);
+
+            $("#loadBtn").click(loadGamesFromDB);
+            $("#myGamesBtn").click(function () {
+                window.location.href = "MyGames.html?v=5";
+            });
+
+            $("#searchBtn").click(searchGamesFunc);
+
+            $("#createGameBtn").click(function () {
+                if (!isUserLoggedIn()) {
+                    goToLogin();
+                    return;
+                }
+                window.location.href = "NewGames.html";
+            });
+
+            $(document).on("click", ".add-btn", function () {
+                if (!isUserLoggedIn()) {
+                    goToLogin();
+                    return;
+                }
+
+                let index = $(this).attr("data-index");
+                addToMyGames(index);
+            });
+        });
+
+        function isUserLoggedIn() {
+            return localStorage.getItem("user") != null;
+        }
+
+        function goToLogin() {
+            window.location.href = "LoginPage.html";
+        }
+
+        function showUserName() {
+            let user = JSON.parse(localStorage.getItem("user"));
+
+            if (user != null) {
+                $("#helloUser").html("Hello " + (user.name || user.Name));
+            } else {
+                $("#helloUser").html("Hello Guest");
+            }
+        }
+
+        function logoutFunc() {
+            localStorage.clear();
+            window.location.href = "LoginPage.html";
+        }
+
+        function openEditProfilePopup() {
+            if (!isUserLoggedIn()) {
+                goToLogin();
+                return;
+            }
+
+            $("#newUserName").val("");
+            $("#newPassword").val("");
+            $("#editProfilePopup").css("display", "flex");
+        }
+
+        function closeEditProfilePopup() {
+            $("#editProfilePopup").hide();
+        }
+
+        function updateProfileFunc() {
+            let user = JSON.parse(localStorage.getItem("user"));
+            let userId = user.id || user.Id;
+
+            let updatedUser = {
+                id: userId,
+                name: $("#newUserName").val(),
+                email: user.email || user.Email,
+                password: $("#newPassword").val(),
+                active: true
+            };
+
+            if (updatedUser.name == "" || updatedUser.password == "") {
+                alert("Please fill all fields");
+                return;
+            }
+
+            let api = "https://localhost:7016/api/Users/" + userId;
+            /*let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Users/" + userId;*/
+
+            ajaxCall("PUT", api, JSON.stringify(updatedUser), updateProfileSuccessCB, errorCB);
+        }
+
+        function updateProfileSuccessCB(data) {
+            if (data == true) {
+                let user = JSON.parse(localStorage.getItem("user"));
+
+                user.name = $("#newUserName").val();
+                user.Name = $("#newUserName").val();
+
+                localStorage.setItem("user", JSON.stringify(user));
+
+                showUserName();
+                closeEditProfilePopup();
+
+                alert("Profile updated successfully");
+            } else {
+                alert("Update failed");
+            }
+        }
+
+        function loadGamesFromDB() {
+            let api = "https://localhost:7016/api/Games";
+            /*let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Games";*/
+
+            ajaxCall("GET", api, "", renderGames, errorCB);
+        }
+
+        function searchGamesFunc() {
+            let name = $("#searchTB").val().trim();
+
+            if (name == "") {
+                alert("Please enter a game name");
+                return;
+            }
+
+            let api = "https://localhost:7016/api/Games/getByName?name=" + encodeURIComponent(name);
+            /*let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Games/getByName?name=" + encodeURIComponent(name);*/
+
+            ajaxCall("GET", api, "", renderGames, errorCB);
+        }
+
+        function renderGames(games) {
+            $("#gamesContainer").empty();
+            gamesForServer = games;
+
+            if (games.length == 0) {
+                $("#gamesContainer").html("<h2 style='color:#f3e9d2'>No games found</h2>");
+                return;
+            }
+
+            for (let i = 0; i < games.length; i++) {
+                let game = games[i];
+
+                let tagsHtml = "";
+                if (game.tags != null) {
+                    for (let j = 0; j < game.tags.length && j < 3; j++) {
+                        tagsHtml += `<span class="tag">${game.tags[j]}</span>`;
+                    }
+                }
+
+                let platformsHtml = "";
+                if (game.windows || game.Windows) platformsHtml += `<span class="platform">Windows</span>`;
+                if (game.mac || game.Mac) platformsHtml += `<span class="platform">Mac</span>`;
+                if (game.linux || game.Linux) platformsHtml += `<span class="platform">Linux</span>`;
+
+                let name = game.name || game.Name;
+                let image = game.image || game.Image;
+                let price = game.price || game.Price;
+                let review = game.reviewSummary || game.ReviewSummary;
+                let release = game.releaseDate || game.ReleaseDate;
+                let steamUrl = game.steamUrl || game.SteamUrl;
+                let id = game.id || game.Id;
+
+                let priceText = price == 0 ? "Free" : "$" + price;
+
+                let card = `
+                        <div class="game-card">
+                            <img class="game-image" src="${image}">
+
+                            <div class="game-content">
+                                <div class="game-title">${name}</div>
+
+                                <p><b>Price:</b> ${priceText}</p>
+                                <p><b>Reviews:</b> ${review}</p>
+                                <p><b>Release:</b> ${release}</p>
+                                <p><b>ID:</b> ${id}</p>
+
+                                <div>${tagsHtml}</div>
+                                <div>${platformsHtml}</div>
+
+                                <button class="card-btn add-btn" data-index="${i}">
+                                    ADD TO MY GAMES
+                                </button>
+
+                                <a class="steam-link" href="${steamUrl}" target="_blank">
+                                    Open on Steam
+                                </a>
+                            </div>
+                        </div>
+                    `;
+
+                $("#gamesContainer").append(card);
+            }
+        }
+
+        function addToMyGames(index) {
+            let user = JSON.parse(localStorage.getItem("user"));
+            let game = gamesForServer[index];
+
+            let userId = user.id || user.Id;
+            let gameId = game.id || game.Id;
+
+            let api = "https://localhost:7016/api/Users/" + userId + "/games/" + gameId;
+            /*let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Users/" + userId + "/games/" + gameId;*/
+
+            ajaxCall("POST", api, "", addSuccessCB, errorCB);
+        }
+
+        function addSuccessCB(data) {
+            alert("The game was added to My Games");
+        }
+
+        function errorCB(xhr, status, error) {
+            alert("AJAX ERROR");
+            console.log(xhr);
+            console.log(status);
+            console.log(error);
+        }
+    </script>
+</head>
+
+<body>
+
+    <div class="top-bar">
+        <div id="helloUser" class="hello-user"></div>
+
+        <div class="right-menu">
+            <button id="logoutBtn">LOG OUT</button>
+            <button id="editProfileBtn">EDIT MY PROFILE</button>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="page-title">STEAM GAMES</div>
+
+        <div class="search-area">
+            <input type="text" id="searchTB" placeholder="Search game by name">
+            <button id="searchBtn">SEARCH</button>
+        </div>
+
+        <div class="top-buttons">
+            <button id="loadBtn" class="top-btn">LOAD GAMES</button>
+            <button id="myGamesBtn" class="top-btn">MY GAMES</button>
+            <button id="createGameBtn" class="top-btn">CREATE GAMES</button>
+        </div>
+
+        <div id="gamesContainer"></div>
+    </div>
+
+    <div id="editProfilePopup" class="popup-bg">
+        <div class="popup-box">
+            <h2>Edit My Profile</h2>
+
+            <input id="newUserName" type="text" placeholder="New username">
+            <input id="newPassword" type="password" placeholder="New password">
+
+            <br>
+
+            <button id="saveProfileBtn" class="popup-btn">SAVE</button>
+            <button id="closeProfileBtn" class="popup-btn cancel-btn">CANCEL</button>
+        </div>
+    </div>
+
+</body>
+</html>
