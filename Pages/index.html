@@ -648,8 +648,8 @@
                 return;
             }
 
-            let api = "https://localhost:7016/api/Users/" + userId;
-            /*let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Users/" + userId;*/
+            /*let api = "https://localhost:7016/api/Users/" + userId;*/
+            let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Users/" + userId;
 
             ajaxCall("PUT", api, JSON.stringify(updatedUser), updateProfileSuccessCB, errorCB);
         }
@@ -676,8 +676,8 @@
             isTableView = false;
             $("#toggleViewBtn").html("VIEW IN TABLE");
 
-            let api = "https://localhost:7016/api/Games";
-            /*let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Games";*/
+            //let api = "https://localhost:7016/api/Games";
+            let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Games";
 
             ajaxCall("GET", api, "", renderGames, errorCB);
         }
@@ -693,15 +693,15 @@
             isTableView = false;
             $("#toggleViewBtn").html("VIEW IN TABLE");
 
-            let api = "https://localhost:7016/api/Games/getByName?name=" + encodeURIComponent(name);
-            /*let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Games/getByName?name=" + encodeURIComponent(name);*/
+            //let api = "https://localhost:7016/api/Games/getByName?name=" + encodeURIComponent(name);
+            let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Games/getByName?name=" + encodeURIComponent(name);
 
             ajaxCall("GET", api, "", renderGames, errorCB);
         }
 
         function loadUniqueTags() {
-            let api = "https://localhost:7016/api/Games/tags";
-            /*let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Games/tags";*/
+            //let api = "https://localhost:7016/api/Games/tags";
+            let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Games/tags";
 
             ajaxCall("GET", api, "", loadUniqueTagsSuccess, errorCB);
         }
@@ -769,8 +769,8 @@
 
             let tagsString = selectedTagsForSearch.join(",");
 
-            let api = "https://localhost:7016/api/Games/getByTags?tags=" + encodeURIComponent(tagsString);
-            /*let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Games/getByTags?tags=" + encodeURIComponent(tagsString);*/
+            //let api = "https://localhost:7016/api/Games/getByTags?tags=" + encodeURIComponent(tagsString);
+            let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Games/getByTags?tags=" + encodeURIComponent(tagsString);
 
             ajaxCall("GET", api, "", renderGames, errorCB);
         }
@@ -1114,8 +1114,8 @@
                 linux: game.linux || game.Linux
             };
 
-            let api = "https://localhost:7016/api/Games/" + gameId;
-            /*let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Games/" + gameId;*/
+            //let api = "https://localhost:7016/api/Games/" + gameId;
+            let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Games/" + gameId;
 
             ajaxCall("PUT", api, JSON.stringify(updatedGame), updatePriceSuccessCB, errorCB);
         }
@@ -1165,8 +1165,8 @@
             let userId = user.id || user.Id;
             let gameId = game.id || game.Id;
 
-            let api = "https://localhost:7016/api/Users/" + userId + "/games/" + gameId;
-            /*let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Users/" + userId + "/games/" + gameId;*/
+            //let api = "https://localhost:7016/api/Users/" + userId + "/games/" + gameId;
+            let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Users/" + userId + "/games/" + gameId;
 
             ajaxCall("POST", api, "", addSuccessCB, errorCB);
         }

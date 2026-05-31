@@ -283,8 +283,8 @@
                 Linux: $("#linux").is(":checked")
             };
 
-            let api = "https://localhost:7016/api/Games";
-            /*let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Games";*/
+            //let api = "https://localhost:7016/api/Games";
+            let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Games";
 
             ajaxCall("POST", api, JSON.stringify(game), addGameSuccess, errorCB);
         }
@@ -301,8 +301,8 @@
 
             let userId = user.id || user.Id;
 
-            let api = "https://localhost:7016/api/Users/" + userId + "/games/" + lastCreatedGameId;
-            /*let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Users/" + userId + "/games/" + lastCreatedGameId;*/
+            //let api = "https://localhost:7016/api/Users/" + userId + "/games/" + lastCreatedGameId;
+            let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Users/" + userId + "/games/" + lastCreatedGameId;
 
             ajaxCall("POST", api, "", addGameToMyGamesSuccess, errorCB);
         }
@@ -351,8 +351,8 @@
                 Linux: $("#updateLinux").is(":checked")
             };
 
-            let api = "https://localhost:7016/api/Games/" + oldId;
-            /*let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Games/" + oldId;*/
+            //let api = "https://localhost:7016/api/Games/" + oldId;
+            let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Games/" + oldId;
 
             ajaxCall("PUT", api, JSON.stringify(game), updateGameSuccess, errorCB);
         }
