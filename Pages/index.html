@@ -7,106 +7,277 @@
     <script src="https://code.jquery.com/jquery-4.0.0.min.js"></script>
     <script src="../Scripts/ajaxCalls.js"></script>
 
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.0.8/css/dataTables.dataTables.min.css">
+    <script src="https://cdn.datatables.net/2.0.8/js/dataTables.min.js"></script>
+
     <style>
         body {
             margin: 0;
             font-family: Arial, sans-serif;
-            background-color: #1f3b2d;
+            background: linear-gradient(135deg, #183427 0%, #254c39 55%, #315f48 100%);
+            min-height: 100vh;
         }
 
         .top-bar {
             width: 100%;
-            padding: 15px 25px;
+            padding: 18px 28px;
             box-sizing: border-box;
             display: flex;
             justify-content: space-between;
-            align-items: flex-start;
+            align-items: center;
         }
 
         .hello-user {
             color: #f8f3e8;
-            font-size: 24px;
+            font-size: 20px;
+            font-weight: 500;
+            background-color: rgba(248, 243, 232, 0.12);
+            padding: 10px 18px;
+            border-radius: 999px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+        }
+
+        .menu-btn {
+            width: 46px;
+            height: 42px;
+            border: none;
+            border-radius: 14px;
+            background-color: #f3e9d2;
+            color: #1f3b2d;
+            font-size: 26px;
             font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 7px 18px rgba(0,0,0,0.22);
+        }
+
+            .menu-btn:hover {
+                background-color: #e7dcc3;
+            }
+
+        .side-menu-bg {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0,0,0,0.35);
+            z-index: 1000;
+        }
+
+        .side-menu {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 230px;
+            height: 100vh;
+            background-color: #f8f3e8;
+            box-shadow: -8px 0 24px rgba(0,0,0,0.28);
+            padding: 22px;
+            box-sizing: border-box;
+            animation: slideIn 0.25s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                right: -260px;
+            }
+
+            to {
+                right: 0;
+            }
+        }
+
+        .close-menu-btn {
+            background: none;
+            border: none;
+            color: #1f3b2d;
+            font-size: 26px;
+            font-weight: bold;
+            cursor: pointer;
+            float: right;
+        }
+
+        .menu-title {
+            clear: both;
+            color: #1f3b2d;
+            font-size: 22px;
+            font-weight: bold;
+            margin: 40px 0 25px 0;
+            text-align: center;
         }
 
         .right-menu {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 14px;
         }
 
         #logoutBtn, #editProfileBtn {
-            background-color: #f3e9d2;
-            color: #1f3b2d;
+            background-color: #2f5a43;
+            color: #f8f3e8;
             border: none;
-            border-radius: 10px;
-            padding: 10px 22px;
-            font-size: 15px;
+            border-radius: 13px;
+            padding: 13px 16px;
+            font-size: 14px;
             font-weight: bold;
             cursor: pointer;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.18);
         }
+
+            #logoutBtn:hover, #editProfileBtn:hover {
+                background-color: #254c39;
+            }
 
         .main-container {
             width: 94%;
             margin: auto;
-            padding: 20px 0 40px 0;
+            padding: 5px 0 45px 0;
             text-align: center;
         }
 
         .page-title {
             color: #f3e9d2;
-            font-size: 34px;
-            font-weight: bold;
-            margin-bottom: 24px;
-            letter-spacing: 1px;
-        }
-
-        .search-area {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
+            font-size: 54px;
+            font-weight: 900;
+            margin-top: 5px;
             margin-bottom: 22px;
-        }
-
-        #searchTB {
-            width: 300px;
-            padding: 12px;
-            border: none;
-            border-radius: 12px;
-            font-size: 15px;
-            background-color: #f8f3e8;
-            color: #1f3b2d;
-        }
-
-        #searchBtn {
-            background-color: #d8ccb2;
-            color: #1f3b2d;
-            border: none;
-            border-radius: 12px;
-            padding: 12px 22px;
-            font-size: 15px;
-            font-weight: bold;
-            cursor: pointer;
+            letter-spacing: 3px;
+            text-shadow: 0 8px 20px rgba(0,0,0,0.28);
         }
 
         .top-buttons {
             display: flex;
             justify-content: center;
-            gap: 14px;
-            margin-bottom: 30px;
+            gap: 18px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
         }
 
         .top-btn {
-            background-color: #f3e9d2;
+            min-width: 160px;
+            background: linear-gradient(135deg, #f3e9d2 0%, #d8ccb2 100%);
             color: #1f3b2d;
             border: none;
-            border-radius: 12px;
-            padding: 12px 24px;
+            border-radius: 18px;
+            padding: 15px 28px;
             font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.22);
+        }
+
+            .top-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 22px rgba(0,0,0,0.28);
+            }
+
+        .search-wrapper {
+            width: 80%;
+            max-width: 760px;
+            margin: 0 auto 22px auto;
+            background-color: rgba(248, 243, 232, 0.12);
+            border: 1px solid rgba(248, 243, 232, 0.22);
+            border-radius: 24px;
+            padding: 22px;
+            box-shadow: 0 10px 26px rgba(0,0,0,0.16);
+        }
+
+        .search-area, .tag-search-area {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        #searchTB, #tagInput {
+            width: 340px;
+            padding: 11px 15px;
+            border: 1px solid #d8ccb2;
+            border-radius: 999px;
+            font-size: 15px;
+            background-color: #f8f3e8;
+            color: #1f3b2d;
+            outline: none;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.08);
+        }
+
+            #searchTB:focus, #tagInput:focus {
+                border-color: #9fb89d;
+                box-shadow: 0 0 0 3px rgba(159, 184, 157, 0.35);
+            }
+
+        #searchBtn, #searchByTagsBtn, #clearTagsBtn {
+            background-color: #7fa487;
+            color: #f8f3e8;
+            border: none;
+            border-radius: 999px;
+            padding: 11px 25px;
+            font-size: 14px;
             font-weight: bold;
             cursor: pointer;
             box-shadow: 0 6px 14px rgba(0,0,0,0.18);
         }
+
+            #searchBtn:hover, #searchByTagsBtn:hover, #clearTagsBtn:hover {
+                background-color: #6f9677;
+            }
+
+        #clearTagsBtn {
+            background-color: #d8ccb2;
+            color: #1f3b2d;
+        }
+
+            #clearTagsBtn:hover {
+                background-color: #cabd9f;
+            }
+
+        #addTagSearchBtn {
+            display: none;
+        }
+
+        #selectedSearchTags {
+            margin-bottom: 8px;
+            min-height: 32px;
+        }
+
+        .selected-search-tag {
+            display: inline-block;
+            background-color: #f3e9d2;
+            color: #1f3b2d;
+            padding: 8px 14px;
+            border-radius: 999px;
+            margin: 5px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.14);
+        }
+
+            .selected-search-tag:hover {
+                background-color: #e1d4b9;
+            }
+
+        .view-toggle-row {
+            display: none;
+            width: 95%;
+            margin: 0 auto 18px auto;
+            text-align: right;
+        }
+
+        #toggleViewBtn {
+            background-color: #f3e9d2;
+            color: #1f3b2d;
+            border: none;
+            border-radius: 999px;
+            padding: 11px 22px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 7px 18px rgba(0,0,0,0.20);
+        }
+
+            #toggleViewBtn:hover {
+                background-color: #e1d4b9;
+            }
 
         #gamesContainer {
             display: flex;
@@ -118,12 +289,18 @@
         .game-card {
             width: 290px;
             background-color: #f8f3e8;
-            border-radius: 18px;
+            border-radius: 20px;
             overflow: hidden;
-            box-shadow: 0 7px 20px rgba(0,0,0,0.22);
+            box-shadow: 0 9px 24px rgba(0,0,0,0.24);
             color: #2b2b2b;
             text-align: left;
+            transition: 0.2s;
         }
+
+            .game-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 13px 30px rgba(0,0,0,0.30);
+            }
 
         .game-image {
             width: 100%;
@@ -133,12 +310,12 @@
         }
 
         .game-content {
-            padding: 14px;
+            padding: 15px;
             background: linear-gradient(to bottom, #f8f3e8 0%, #d9e7dc 100%);
         }
 
         .game-title {
-            font-size: 18px;
+            font-size: 19px;
             font-weight: bold;
             color: #1f3b2d;
             margin-bottom: 12px;
@@ -156,12 +333,16 @@
             font-weight: 600;
         }
 
+        .platform {
+            background-color: #b9cdbb;
+        }
+
         .card-btn, .steam-link {
             display: block;
             width: 100%;
             box-sizing: border-box;
             border: none;
-            border-radius: 10px;
+            border-radius: 12px;
             padding: 11px;
             font-size: 13px;
             font-weight: bold;
@@ -175,11 +356,100 @@
             color: #f8f3e8;
         }
 
+            .add-btn:hover {
+                background-color: #254c39;
+            }
+
         .steam-link {
             background-color: #d8ccb2;
             color: #1f3b2d;
             text-decoration: none;
         }
+
+            .steam-link:hover {
+                background-color: #cabd9f;
+            }
+
+        #tableContainer {
+            display: none;
+            width: 95%;
+            margin: 0 auto;
+            background-color: #f8f3e8;
+            border-radius: 22px;
+            padding: 22px;
+            box-sizing: border-box;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.24);
+            overflow-x: auto;
+        }
+
+        #gamesTable {
+            width: 100%;
+            background-color: #f8f3e8;
+            color: #1f3b2d;
+        }
+
+            #gamesTable th {
+                color: #1f3b2d;
+                font-weight: bold;
+                text-align: center;
+                background-color: #efe5cf;
+            }
+
+            #gamesTable td {
+                text-align: center;
+                vertical-align: middle;
+                font-weight: 500;
+            }
+
+        table.dataTable thead .dt-column-order {
+            display: none !important;
+        }
+
+        table.dataTable thead th {
+            padding-right: 10px !important;
+        }
+
+        .price-input {
+            width: 80px;
+            padding: 7px;
+            border-radius: 8px;
+            border: 1px solid #7fa487;
+            text-align: center;
+            color: #1f3b2d;
+            background-color: #fffaf0;
+            font-weight: bold;
+        }
+
+        .table-tag {
+            display: inline-block;
+            background-color: #d8ccb2;
+            color: #1f3b2d;
+            padding: 4px 8px;
+            border-radius: 999px;
+            margin: 2px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .table-checkbox {
+            width: 16px;
+            height: 16px;
+        }
+
+        .table-add-btn {
+            background-color: #2f5a43;
+            color: #f8f3e8;
+            border: none;
+            border-radius: 10px;
+            padding: 8px 13px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+            .table-add-btn:hover {
+                background-color: #254c39;
+            }
 
         .popup-bg {
             display: none;
@@ -198,6 +468,7 @@
             border-radius: 18px;
             width: 330px;
             text-align: center;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.28);
         }
 
             .popup-box input {
@@ -227,9 +498,20 @@
 
     <script>
         let gamesForServer = [];
+        let selectedTagsForSearch = [];
+        let isTableView = false;
 
         $(document).ready(function () {
             showUserName();
+            loadUniqueTags();
+
+            $("#menuBtn").click(openSideMenu);
+            $("#closeSideMenuBtn").click(closeSideMenu);
+            $("#sideMenuBg").click(function (e) {
+                if (e.target.id == "sideMenuBg") {
+                    closeSideMenu();
+                }
+            });
 
             $("#logoutBtn").click(logoutFunc);
             $("#editProfileBtn").click(openEditProfilePopup);
@@ -237,18 +519,33 @@
             $("#saveProfileBtn").click(updateProfileFunc);
 
             $("#loadBtn").click(loadGamesFromDB);
+
             $("#myGamesBtn").click(function () {
-                window.location.href = "MyGames.html?v=5";
+                window.location.href = "MyGames.html?v=8";
             });
 
             $("#searchBtn").click(searchGamesFunc);
+            $("#addTagSearchBtn").click(addTagToSearch);
+            $("#searchByTagsBtn").click(searchByTagsFunc);
+            $("#clearTagsBtn").click(clearSelectedTags);
+
+            $("#tagInput").change(addTagToSearch);
+
+            $("#tagInput").keydown(function (e) {
+                if (e.key == "Enter") {
+                    e.preventDefault();
+                    addTagToSearch();
+                }
+            });
+
+            $("#toggleViewBtn").click(toggleViewFunc);
 
             $("#createGameBtn").click(function () {
                 if (!isUserLoggedIn()) {
                     goToLogin();
                     return;
                 }
-                window.location.href = "NewGames.html";
+                window.location.href = "NewGames.html?v=8";
             });
 
             $(document).on("click", ".add-btn", function () {
@@ -260,7 +557,39 @@
                 let index = $(this).attr("data-index");
                 addToMyGames(index);
             });
+
+            $(document).on("click", ".table-add-btn", function () {
+                if (!isUserLoggedIn()) {
+                    goToLogin();
+                    return;
+                }
+
+                let index = $(this).attr("data-index");
+                addToMyGames(index);
+            });
+
+            $(document).on("change", ".price-input", function () {
+                let gameId = $(this).attr("data-id");
+                let newPriceText = $(this).val();
+
+                if (!isValidPrice(newPriceText)) {
+                    alert("Price must be a whole number between 0 and 100");
+                    renderGamesTable(gamesForServer);
+                    return;
+                }
+
+                let newPrice = Number(newPriceText);
+                updateGamePrice(gameId, newPrice);
+            });
         });
+
+        function openSideMenu() {
+            $("#sideMenuBg").show();
+        }
+
+        function closeSideMenu() {
+            $("#sideMenuBg").hide();
+        }
 
         function isUserLoggedIn() {
             return localStorage.getItem("user") != null;
@@ -290,6 +619,8 @@
                 goToLogin();
                 return;
             }
+
+            closeSideMenu();
 
             $("#newUserName").val("");
             $("#newPassword").val("");
@@ -342,6 +673,9 @@
         }
 
         function loadGamesFromDB() {
+            isTableView = false;
+            $("#toggleViewBtn").html("VIEW IN TABLE");
+
             let api = "https://localhost:7016/api/Games";
             /*let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Games";*/
 
@@ -356,8 +690,87 @@
                 return;
             }
 
+            isTableView = false;
+            $("#toggleViewBtn").html("VIEW IN TABLE");
+
             let api = "https://localhost:7016/api/Games/getByName?name=" + encodeURIComponent(name);
             /*let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Games/getByName?name=" + encodeURIComponent(name);*/
+
+            ajaxCall("GET", api, "", renderGames, errorCB);
+        }
+
+        function loadUniqueTags() {
+            let api = "https://localhost:7016/api/Games/tags";
+            /*let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Games/tags";*/
+
+            ajaxCall("GET", api, "", loadUniqueTagsSuccess, errorCB);
+        }
+
+        function loadUniqueTagsSuccess(tags) {
+            $("#tagsOptions").empty();
+
+            for (let i = 0; i < tags.length; i++) {
+                $("#tagsOptions").append(`<option value="${tags[i]}"></option>`);
+            }
+        }
+
+        function addTagToSearch() {
+            let tag = $("#tagInput").val().trim();
+
+            if (tag == "") {
+                return;
+            }
+
+            if (!selectedTagsForSearch.includes(tag)) {
+                selectedTagsForSearch.push(tag);
+                showSelectedSearchTags();
+            }
+
+            $("#tagInput").val("");
+        }
+
+        function showSelectedSearchTags() {
+            $("#selectedSearchTags").empty();
+
+            for (let i = 0; i < selectedTagsForSearch.length; i++) {
+                $("#selectedSearchTags").append(
+                    `<span class="selected-search-tag" onclick="removeSearchTag('${selectedTagsForSearch[i]}')">${selectedTagsForSearch[i]} x</span>`
+                );
+            }
+        }
+
+        function removeSearchTag(tag) {
+            let newTags = [];
+
+            for (let i = 0; i < selectedTagsForSearch.length; i++) {
+                if (selectedTagsForSearch[i] != tag) {
+                    newTags.push(selectedTagsForSearch[i]);
+                }
+            }
+
+            selectedTagsForSearch = newTags;
+            showSelectedSearchTags();
+        }
+
+        function clearSelectedTags() {
+            selectedTagsForSearch = [];
+            $("#tagInput").val("");
+            showSelectedSearchTags();
+        }
+
+        function searchByTagsFunc() {
+            if (selectedTagsForSearch.length == 0) {
+                alert("Please choose at least one tag");
+                return;
+            }
+
+            isTableView = false;
+            $("#toggleViewBtn").html("VIEW IN TABLE");
+
+            let tagsString = selectedTagsForSearch.join(",");
+
+            let api = "https://localhost:7016/api/Games/getByTags?tags=" + encodeURIComponent(tagsString);
+            /*let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Games/getByTags?tags=" + encodeURIComponent(tagsString);*/
 
             ajaxCall("GET", api, "", renderGames, errorCB);
         }
@@ -366,18 +779,26 @@
             $("#gamesContainer").empty();
             gamesForServer = games;
 
+            $("#tableContainer").hide();
+            $("#gamesContainer").show();
+
             if (games.length == 0) {
+                $(".view-toggle-row").hide();
                 $("#gamesContainer").html("<h2 style='color:#f3e9d2'>No games found</h2>");
                 return;
             }
+
+            $(".view-toggle-row").show();
 
             for (let i = 0; i < games.length; i++) {
                 let game = games[i];
 
                 let tagsHtml = "";
-                if (game.tags != null) {
-                    for (let j = 0; j < game.tags.length && j < 3; j++) {
-                        tagsHtml += `<span class="tag">${game.tags[j]}</span>`;
+                let tags = game.tags || game.Tags;
+
+                if (tags != null) {
+                    for (let j = 0; j < tags.length && j < 3; j++) {
+                        tagsHtml += `<span class="tag">${tags[j]}</span>`;
                     }
                 }
 
@@ -388,7 +809,7 @@
 
                 let name = game.name || game.Name;
                 let image = game.image || game.Image;
-                let price = game.price || game.Price;
+                let price = getValue(game, "price", "Price");
                 let review = game.reviewSummary || game.ReviewSummary;
                 let release = game.releaseDate || game.ReleaseDate;
                 let steamUrl = game.steamUrl || game.SteamUrl;
@@ -426,6 +847,317 @@
             }
         }
 
+        function toggleViewFunc() {
+            if (gamesForServer.length == 0) {
+                alert("Please load games first");
+                return;
+            }
+
+            if (isTableView == false) {
+                isTableView = true;
+                $("#toggleViewBtn").html("VIEW IN CARDS");
+                $("#gamesContainer").hide();
+                $("#tableContainer").show();
+                renderGamesTable(gamesForServer);
+            }
+            else {
+                isTableView = false;
+                $("#toggleViewBtn").html("VIEW IN TABLE");
+                $("#tableContainer").hide();
+                $("#gamesContainer").show();
+            }
+        }
+
+        function renderGamesTable(games) {
+            $("#gamesTable").DataTable({
+                data: games,
+                destroy: true,
+                paging: false,
+                info: false,
+                ordering: false,
+                columns: [
+                    {
+                        data: null,
+                        title: "ID",
+                        defaultContent: "",
+                        render: function (data, type, row, meta) {
+                            return getValue(row, "id", "Id") || "";
+                        }
+                    },
+                    {
+                        data: null,
+                        title: "Name",
+                        defaultContent: "",
+                        render: function (data, type, row, meta) {
+                            return getValue(row, "name", "Name") || "";
+                        }
+                    },
+                    {
+                        data: null,
+                        title: "Release",
+                        defaultContent: "",
+                        render: function (data, type, row, meta) {
+                            return getValue(row, "releaseDate", "ReleaseDate") || "";
+                        }
+                    },
+                    {
+                        data: null,
+                        title: "Price",
+                        defaultContent: "",
+                        render: function (data, type, row, meta) {
+                            let price = getValue(row, "price", "Price");
+                            let id = getValue(row, "id", "Id");
+
+                            if (price == null || price == undefined || price == "") {
+                                price = 0;
+                            }
+
+                            return `<input type="number" class="price-input" data-id="${id}" value="${price}" min="0" max="100" step="1">`;
+                        }
+                    },
+                    {
+                        data: null,
+                        title: "Tags",
+                        defaultContent: "",
+                        render: function (data, type, row, meta) {
+                            let tags = row.tags || row.Tags;
+                            let tagsHtml = "";
+
+                            if (tags != null && tags != undefined) {
+                                for (let i = 0; i < tags.length; i++) {
+                                    tagsHtml += `<span class="table-tag">${tags[i]}</span>`;
+                                }
+                            }
+
+                            return tagsHtml;
+                        }
+                    },
+                    {
+                        data: null,
+                        title: "Windows",
+                        defaultContent: "",
+                        render: function (data, type, row, meta) {
+                            if (row.windows == true || row.Windows == true) {
+                                return '<input class="table-checkbox" type="checkbox" checked disabled>';
+                            }
+                            else {
+                                return '<input class="table-checkbox" type="checkbox" disabled>';
+                            }
+                        }
+                    },
+                    {
+                        data: null,
+                        title: "Mac",
+                        defaultContent: "",
+                        render: function (data, type, row, meta) {
+                            if (row.mac == true || row.Mac == true) {
+                                return '<input class="table-checkbox" type="checkbox" checked disabled>';
+                            }
+                            else {
+                                return '<input class="table-checkbox" type="checkbox" disabled>';
+                            }
+                        }
+                    },
+                    {
+                        data: null,
+                        title: "Linux",
+                        defaultContent: "",
+                        render: function (data, type, row, meta) {
+                            if (row.linux == true || row.Linux == true) {
+                                return '<input class="table-checkbox" type="checkbox" checked disabled>';
+                            }
+                            else {
+                                return '<input class="table-checkbox" type="checkbox" disabled>';
+                            }
+                        }
+                    },
+                    {
+                        data: null,
+                        title: "Steam",
+                        defaultContent: "",
+                        render: function (data, type, row, meta) {
+                            let steamUrl = getValue(row, "steamUrl", "SteamUrl");
+
+                            if (steamUrl == null || steamUrl == undefined || steamUrl == "") {
+                                return "";
+                            }
+
+                            return `<a href="${steamUrl}" target="_blank">Open</a>`;
+                        }
+                    },
+                    {
+                        data: null,
+                        title: "Add",
+                        defaultContent: "",
+                        render: function (data, type, row, meta) {
+                            return `<button class="table-add-btn" data-index="${meta.row}">ADD</button>`;
+                        }
+                    }
+                ],
+                createdRow: function (row, data, dataIndex) {
+                    let review = data.reviewSummary || data.ReviewSummary;
+                    let color = getReviewColor(review);
+                    $(row).css("background-color", color);
+                }
+            });
+        }
+
+        function getReviewColor(review) {
+            let percent = getReviewPercent(review);
+
+            let red;
+            let green;
+            let blue;
+
+            if (percent == 50) {
+                red = 245;
+                green = 229;
+                blue = 190;
+            }
+            else if (percent > 50) {
+                let level = (percent - 50) / 50;
+
+                red = Math.round(245 - level * 90);
+                green = Math.round(229 + level * 18);
+                blue = Math.round(190 - level * 85);
+            }
+            else {
+                let level = (50 - percent) / 50;
+
+                red = Math.round(245 + level * 10);
+                green = Math.round(229 - level * 105);
+                blue = Math.round(190 - level * 90);
+            }
+
+            return "rgb(" + red + "," + green + "," + blue + ")";
+        }
+
+        function getReviewPercent(review) {
+            if (review == null || review == undefined || review == "") {
+                return 50;
+            }
+
+            let reviewText = review.toString().toLowerCase();
+
+            let numbers = reviewText.match(/\d+/);
+
+            if (numbers != null) {
+                let percent = Number(numbers[0]);
+
+                if (percent < 0) {
+                    percent = 0;
+                }
+
+                if (percent > 100) {
+                    percent = 100;
+                }
+
+                return percent;
+            }
+
+            if (reviewText.includes("overwhelmingly positive")) return 95;
+            if (reviewText.includes("very positive")) return 85;
+            if (reviewText.includes("mostly positive")) return 70;
+            if (reviewText.includes("positive")) return 60;
+            if (reviewText.includes("mixed")) return 50;
+            if (reviewText.includes("mostly negative")) return 35;
+            if (reviewText.includes("very negative")) return 20;
+            if (reviewText.includes("negative")) return 25;
+
+            return 50;
+        }
+
+        function isValidPrice(priceText) {
+            if (priceText == "") {
+                return false;
+            }
+
+            let price = Number(priceText);
+
+            if (isNaN(price)) {
+                return false;
+            }
+
+            if (!Number.isInteger(price)) {
+                return false;
+            }
+
+            if (price < 0 || price > 100) {
+                return false;
+            }
+
+            return true;
+        }
+
+        function updateGamePrice(gameId, newPrice) {
+            let game = findGameById(gameId);
+
+            if (game == null) {
+                alert("Game was not found");
+                return;
+            }
+
+            game.price = newPrice;
+            game.Price = newPrice;
+
+            let updatedGame = {
+                id: game.id || game.Id,
+                name: game.name || game.Name,
+                steamUrl: game.steamUrl || game.SteamUrl,
+                image: game.image || game.Image,
+                releaseDate: game.releaseDate || game.ReleaseDate,
+                reviewSummary: game.reviewSummary || game.ReviewSummary,
+                price: newPrice,
+                tags: game.tags || game.Tags,
+                windows: game.windows || game.Windows,
+                mac: game.mac || game.Mac,
+                linux: game.linux || game.Linux
+            };
+
+            let api = "https://localhost:7016/api/Games/" + gameId;
+            /*let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Games/" + gameId;*/
+
+            ajaxCall("PUT", api, JSON.stringify(updatedGame), updatePriceSuccessCB, errorCB);
+        }
+
+        function updatePriceSuccessCB(data) {
+            if (data == true) {
+                alert("Price updated successfully");
+                renderGamesTable(gamesForServer);
+            }
+            else {
+                alert("Price update failed");
+            }
+        }
+
+        function findGameById(gameId) {
+            for (let i = 0; i < gamesForServer.length; i++) {
+                let currentId = gamesForServer[i].id || gamesForServer[i].Id;
+
+                if (currentId == gameId) {
+                    return gamesForServer[i];
+                }
+            }
+
+            return null;
+        }
+
+        function getValue(obj, smallName, bigName) {
+            if (obj == null || obj == undefined) {
+                return "";
+            }
+
+            if (obj[smallName] != null && obj[smallName] != undefined) {
+                return obj[smallName];
+            }
+
+            if (obj[bigName] != null && obj[bigName] != undefined) {
+                return obj[bigName];
+            }
+
+            return "";
+        }
+
         function addToMyGames(index) {
             let user = JSON.parse(localStorage.getItem("user"));
             let game = gamesForServer[index];
@@ -457,27 +1189,73 @@
     <div class="top-bar">
         <div id="helloUser" class="hello-user"></div>
 
-        <div class="right-menu">
-            <button id="logoutBtn">LOG OUT</button>
-            <button id="editProfileBtn">EDIT MY PROFILE</button>
+        <button id="menuBtn" class="menu-btn">☰</button>
+    </div>
+
+    <div id="sideMenuBg" class="side-menu-bg">
+        <div class="side-menu">
+            <button id="closeSideMenuBtn" class="close-menu-btn">×</button>
+
+            <div class="menu-title">MENU</div>
+
+            <div class="right-menu">
+                <button id="logoutBtn">LOG OUT</button>
+                <button id="editProfileBtn">EDIT MY PROFILE</button>
+            </div>
         </div>
     </div>
 
     <div class="main-container">
         <div class="page-title">STEAM GAMES</div>
 
-        <div class="search-area">
-            <input type="text" id="searchTB" placeholder="Search game by name">
-            <button id="searchBtn">SEARCH</button>
-        </div>
-
         <div class="top-buttons">
             <button id="loadBtn" class="top-btn">LOAD GAMES</button>
             <button id="myGamesBtn" class="top-btn">MY GAMES</button>
-            <button id="createGameBtn" class="top-btn">CREATE GAMES</button>
+            <button id="createGameBtn" class="top-btn">CREATE GAME</button>
+        </div>
+
+        <div class="search-wrapper">
+            <div class="search-area">
+                <input type="text" id="searchTB" placeholder="Search game by name">
+                <button id="searchBtn">SEARCH</button>
+            </div>
+
+            <div class="tag-search-area">
+                <input list="tagsOptions" id="tagInput" placeholder="Search a tag">
+                <datalist id="tagsOptions"></datalist>
+
+                <button id="addTagSearchBtn">ADD TAG</button>
+                <button id="searchByTagsBtn">SEARCH</button>
+                <button id="clearTagsBtn">CLEAR</button>
+            </div>
+
+            <div id="selectedSearchTags"></div>
+        </div>
+
+        <div class="view-toggle-row">
+            <button id="toggleViewBtn">VIEW IN TABLE</button>
         </div>
 
         <div id="gamesContainer"></div>
+
+        <div id="tableContainer">
+            <table id="gamesTable" class="display">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Release</th>
+                        <th>Price</th>
+                        <th>Tags</th>
+                        <th>Windows</th>
+                        <th>Mac</th>
+                        <th>Linux</th>
+                        <th>Steam</th>
+                        <th>Add</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
     </div>
 
     <div id="editProfilePopup" class="popup-bg">

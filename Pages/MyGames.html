@@ -23,7 +23,7 @@
 
         .page-title {
             color: #f3e9d2;
-            font-size: 34px;
+            font-size: 38px;
             font-weight: bold;
             margin-bottom: 24px;
             letter-spacing: 1px;
@@ -34,6 +34,7 @@
             justify-content: center;
             gap: 14px;
             margin-bottom: 18px;
+            flex-wrap: wrap;
         }
 
         .top-btn {
@@ -45,13 +46,28 @@
             font-size: 16px;
             font-weight: bold;
             cursor: pointer;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.18);
         }
+
+            .top-btn:hover {
+                background-color: #e1d4b9;
+            }
+
+        #recommendationBtn {
+            background-color: #7fa487;
+            color: #f8f3e8;
+        }
+
+            #recommendationBtn:hover {
+                background-color: #6f9677;
+            }
 
         .search-bar {
             display: flex;
             justify-content: center;
             gap: 10px;
             margin-bottom: 26px;
+            flex-wrap: wrap;
         }
 
         #searchTB {
@@ -81,6 +97,24 @@
             font-weight: bold;
             margin-bottom: 20px;
             min-height: 24px;
+        }
+
+        .section-title {
+            color: #f3e9d2;
+            font-size: 26px;
+            font-weight: bold;
+            margin: 20px 0;
+            display: none;
+        }
+
+        #recommendationsContainer {
+            display: none;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 24px;
+            margin-bottom: 35px;
+            padding-bottom: 28px;
+            border-bottom: 1px solid rgba(248, 243, 232, 0.3);
         }
 
         #gamesContainer {
@@ -131,6 +165,10 @@
             font-weight: 600;
         }
 
+        .platform {
+            background-color: #b9cdbb;
+        }
+
         .card-btn, .steam-link {
             display: block;
             width: 100%;
@@ -150,6 +188,15 @@
             color: #f8f3e8;
         }
 
+        .add-recommended-btn {
+            background-color: #2f5a43;
+            color: #f8f3e8;
+        }
+
+            .add-recommended-btn:hover {
+                background-color: #254c39;
+            }
+
         .steam-link {
             background-color: #d8ccb2;
             color: #1f3b2d;
@@ -159,6 +206,7 @@
 
     <script>
         let myGames = [];
+        let recommendedGames = [];
 
         $(document).ready(function () {
             loadMyGamesFunc();
@@ -174,9 +222,16 @@
                 loadMyGamesFunc();
             });
 
+            $("#recommendationBtn").click(loadRecommendationsFunc);
+
             $(document).on("click", ".delete-btn", function () {
                 let gameId = $(this).attr("data-id");
                 deleteFromMyGames(gameId);
+            });
+
+            $(document).on("click", ".add-recommended-btn", function () {
+                let gameId = $(this).attr("data-id");
+                addRecommendedToMyGames(gameId);
             });
         });
 
@@ -230,6 +285,43 @@
             renderGames(filteredGames);
         }
 
+        function loadRecommendationsFunc() {
+            let userId = getCurrentUserId();
+
+            if (userId == null) {
+                return;
+            }
+
+            $("#messageDiv").html("Loading recommendations...");
+
+            let api = "https://localhost:7016/api/Users/" + userId + "/recommendedGames";
+            /*let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Users/" + userId + "/recommendedGames";*/
+
+            ajaxCall("GET", api, "", recommendationsSuccessCB, errorCB);
+        }
+
+        function recommendationsSuccessCB(games) {
+            recommendedGames = games;
+
+            $("#messageDiv").html("");
+
+            if (games == null || games.length == 0) {
+                $("#recommendationsTitle").hide();
+                $("#recommendationsContainer").hide();
+                alert("No recommendations found. Try adding more games to My Games.");
+                return;
+            }
+
+            $("#recommendationsTitle").show();
+            $("#recommendationsContainer").css("display", "flex");
+            renderRecommendedGames(games);
+
+            window.scrollTo({
+                top: $("#recommendationsTitle").offset().top - 20,
+                behavior: "smooth"
+            });
+        }
+
         function renderGames(games) {
             $("#gamesContainer").empty();
             $("#messageDiv").html("");
@@ -240,65 +332,113 @@
             }
 
             for (let i = 0; i < games.length; i++) {
-                let game = games[i];
-
-                let name = game.name || game.Name;
-                let image = game.image || game.Image;
-                let price = game.price || game.Price;
-                let review = game.reviewSummary || game.ReviewSummary;
-                let release = game.releaseDate || game.ReleaseDate;
-                let steamUrl = game.steamUrl || game.SteamUrl;
-                let id = game.id || game.Id;
-
-                let priceText = price == 0 ? "Free" : "$" + price;
-                let releaseText = release ? release : "Not available";
-
-                let tagsHtml = "";
-                if (game.tags != null) {
-                    for (let j = 0; j < game.tags.length && j < 3; j++) {
-                        tagsHtml += `<span class="tag">${game.tags[j]}</span>`;
-                    }
-                }
-
-                let platformsHtml = "";
-                if (game.windows || game.Windows) {
-                    platformsHtml += `<span class="platform">Windows</span>`;
-                }
-                if (game.mac || game.Mac) {
-                    platformsHtml += `<span class="platform">Mac</span>`;
-                }
-                if (game.linux || game.Linux) {
-                    platformsHtml += `<span class="platform">Linux</span>`;
-                }
-
-                let card = `
-                        <div class="game-card">
-                            <img class="game-image" src="${image}" alt="${name}">
-
-                            <div class="game-content">
-                                <div class="game-title">${name}</div>
-
-                                <p><b>Price:</b> ${priceText}</p>
-                                <p><b>Reviews:</b> ${review}</p>
-                                <p><b>Release:</b> ${releaseText}</p>
-                                <p><b>ID:</b> ${id}</p>
-
-                                <div>${tagsHtml}</div>
-                                <div>${platformsHtml}</div>
-
-                                <button class="card-btn delete-btn" data-id="${id}">
-                                    DELETE FROM MY GAMES
-                                </button>
-
-                                <a class="steam-link" href="${steamUrl}" target="_blank">
-                                    OPEN ON STEAM
-                                </a>
-                            </div>
-                        </div>
-                    `;
-
+                let card = buildGameCard(games[i], true);
                 $("#gamesContainer").append(card);
             }
+        }
+
+        function renderRecommendedGames(games) {
+            $("#recommendationsContainer").empty();
+
+            for (let i = 0; i < games.length; i++) {
+                let card = buildGameCard(games[i], false);
+                $("#recommendationsContainer").append(card);
+            }
+        }
+
+        function buildGameCard(game, isMyGame) {
+            let name = game.name || game.Name;
+            let image = game.image || game.Image;
+            let price = getValue(game, "price", "Price");
+            let review = game.reviewSummary || game.ReviewSummary;
+            let release = game.releaseDate || game.ReleaseDate;
+            let steamUrl = game.steamUrl || game.SteamUrl;
+            let id = game.id || game.Id;
+            let tags = game.tags || game.Tags;
+
+            let priceText = price == 0 ? "Free" : "$" + price;
+            let releaseText = release ? release : "Not available";
+
+            let tagsHtml = "";
+            if (tags != null) {
+                for (let j = 0; j < tags.length && j < 3; j++) {
+                    tagsHtml += `<span class="tag">${tags[j]}</span>`;
+                }
+            }
+
+            let platformsHtml = "";
+            if (game.windows || game.Windows) {
+                platformsHtml += `<span class="platform">Windows</span>`;
+            }
+            if (game.mac || game.Mac) {
+                platformsHtml += `<span class="platform">Mac</span>`;
+            }
+            if (game.linux || game.Linux) {
+                platformsHtml += `<span class="platform">Linux</span>`;
+            }
+
+            let buttonHtml = "";
+
+            if (isMyGame == true) {
+                buttonHtml = `
+                        <button class="card-btn delete-btn" data-id="${id}">
+                            DELETE FROM MY GAMES
+                        </button>
+                    `;
+            }
+            else {
+                buttonHtml = `
+                        <button class="card-btn add-recommended-btn" data-id="${id}">
+                            ADD TO MY GAMES
+                        </button>
+                    `;
+            }
+
+            let card = `
+                    <div class="game-card">
+                        <img class="game-image" src="${image}" alt="${name}">
+
+                        <div class="game-content">
+                            <div class="game-title">${name}</div>
+
+                            <p><b>Price:</b> ${priceText}</p>
+                            <p><b>Reviews:</b> ${review}</p>
+                            <p><b>Release:</b> ${releaseText}</p>
+                            <p><b>ID:</b> ${id}</p>
+
+                            <div>${tagsHtml}</div>
+                            <div>${platformsHtml}</div>
+
+                            ${buttonHtml}
+
+                            <a class="steam-link" href="${steamUrl}" target="_blank">
+                                OPEN ON STEAM
+                            </a>
+                        </div>
+                    </div>
+                `;
+
+            return card;
+        }
+
+        function addRecommendedToMyGames(gameId) {
+            let userId = getCurrentUserId();
+
+            if (userId == null) {
+                return;
+            }
+
+            let api = "https://localhost:7016/api/Users/" + userId + "/games/" + gameId;
+            /*let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Users/" + userId + "/games/" + gameId;*/
+
+            ajaxCall("POST", api, "", addRecommendedSuccessCB, errorCB);
+        }
+
+        function addRecommendedSuccessCB(data) {
+            alert("The game was added to My Games");
+
+            loadMyGamesFunc();
+            loadRecommendationsFunc();
         }
 
         function deleteFromMyGames(gameId) {
@@ -319,6 +459,22 @@
             loadMyGamesFunc();
         }
 
+        function getValue(obj, smallName, bigName) {
+            if (obj == null || obj == undefined) {
+                return "";
+            }
+
+            if (obj[smallName] != null && obj[smallName] != undefined) {
+                return obj[smallName];
+            }
+
+            if (obj[bigName] != null && obj[bigName] != undefined) {
+                return obj[bigName];
+            }
+
+            return "";
+        }
+
         function errorCB(xhr, status, error) {
             console.log(xhr);
             console.log(status);
@@ -334,6 +490,7 @@
 
         <div class="top-buttons">
             <button id="backBtn" class="top-btn">BACK TO STEAM GAMES</button>
+            <button id="recommendationBtn" class="top-btn">RECOMMENDATION</button>
         </div>
 
         <div class="search-bar">
@@ -343,6 +500,9 @@
         </div>
 
         <div id="messageDiv"></div>
+
+        <div id="recommendationsTitle" class="section-title">RECOMMENDED FOR YOU</div>
+        <div id="recommendationsContainer"></div>
 
         <div id="gamesContainer"></div>
     </div>
