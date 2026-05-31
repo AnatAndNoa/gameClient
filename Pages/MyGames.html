@@ -253,8 +253,8 @@
                 return;
             }
 
-            let api = "https://localhost:7016/api/Users/" + userId + "/games";
-            /*let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Users/" + userId + "/games";*/
+            //let api = "https://localhost:7016/api/Users/" + userId + "/games";
+            let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Users/" + userId + "/games";
 
             ajaxCall("GET", api, "", successCB, errorCB);
         }
@@ -294,8 +294,8 @@
 
             $("#messageDiv").html("Loading recommendations...");
 
-            let api = "https://localhost:7016/api/Users/" + userId + "/recommendedGames";
-            /*let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Users/" + userId + "/recommendedGames";*/
+            //let api = "https://localhost:7016/api/Users/" + userId + "/recommendedGames";
+            let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Users/" + userId + "/recommendedGames";
 
             ajaxCall("GET", api, "", recommendationsSuccessCB, errorCB);
         }
@@ -428,8 +428,8 @@
                 return;
             }
 
-            let api = "https://localhost:7016/api/Users/" + userId + "/games/" + gameId;
-            /*let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Users/" + userId + "/games/" + gameId;*/
+            //let api = "https://localhost:7016/api/Users/" + userId + "/games/" + gameId;
+            let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Users/" + userId + "/games/" + gameId;
 
             ajaxCall("POST", api, "", addRecommendedSuccessCB, errorCB);
         }
@@ -448,8 +448,8 @@
                 return;
             }
 
-            let api = "https://localhost:7016/api/Users/" + userId + "/games/" + gameId;
-            /*let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Users/" + userId + "/games/" + gameId;*/
+            //let api = "https://localhost:7016/api/Users/" + userId + "/games/" + gameId;
+            let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Users/" + userId + "/games/" + gameId;
 
             ajaxCall("DELETE", api, "", deleteSuccessCB, errorCB);
         }

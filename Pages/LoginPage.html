@@ -129,8 +129,8 @@
                 active: true
             };
 
-            let api = "https://localhost:7016/api/Users/login";
-            /*let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Users/login";*/
+           // let api = "https://localhost:7016/api/Users/login";
+            let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Users/login";
 
             ajaxCall("POST", api, JSON.stringify(user), loginSuccessCB, loginErrorCB);
         }
@@ -145,8 +145,13 @@
             window.location.href = "index.html?v=4";
         }
 
-        function loginErrorCB() {
-            $("#msg").html("Invalid email or password");
+        function loginErrorCB(xhr, status, error) {
+            console.log("xhr:", xhr);
+            console.log("status:", status);
+            console.log("error:", error);
+            console.log("response:", xhr.responseText);
+
+            $("#msg").html("Server error. Check console.");
         }
 
         function registerFunc(e) {
@@ -177,8 +182,8 @@
                 active: true
             };
 
-            let api = "https://localhost:7016/api/Users";
-            /*let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Users";*/
+            //let api = "https://localhost:7016/api/Users";
+            let api = "https://proj.ruppin.ac.il/cgroup30/test2/tar1/api/Users";
 
             ajaxCall("POST", api, JSON.stringify(user), registerSuccessCB, registerErrorCB);
         }
